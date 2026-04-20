@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Briefing de Criativos — FILO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #141414;
+      --gray: #181818;
+      --gray2: #222;
+      --line: rgba(255,255,255,0.08);
+      --white: #ffffff;
+      --muted: #999;
+      --gold: #D4AF37;
+      --gold-soft: rgba(212,175,55,0.12);
+      --red: #E50914;
+      --green: #46d369;
+      --text-gray: #C4C4C4;
+      --transition: 200ms cubic-bezier(0.4,0,0.2,1);
+      --radius: 8px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      z-index: 200; transition: width 0.1s;
+    }
+
+    .header {
+      position: fixed; top: 0; width: 100%; padding: 18px 4vw;
+      background: linear-gradient(180deg, rgba(20,20,20,0.95), transparent);
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 100; transition: background 0.4s;
+    }
+    .header.scrolled { background: rgba(20,20,20,0.98); backdrop-filter: blur(10px); }
+    .logo { font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: -1px; text-transform: uppercase; }
+    .header-badge { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 4vw; }
+
+    .hero {
+      position: relative; min-height: 60vh;
+      display: flex; align-items: flex-end;
+      padding: 120px 4vw 60px;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a1008 50%, #0a0a0a 100%);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(212,175,55,0.08) 0%, transparent 70%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--gold-soft); border: 1px solid rgba(212,175,55,0.3);
+      color: var(--gold); font-size: 11px; font-weight: 800;
+      letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .eyebrow::before { content: '●'; font-size: 8px; }
+    h1 {
+      font-size: clamp(36px, 5vw, 64px); line-height: 1.0;
+      font-weight: 900; letter-spacing: -2px; margin-bottom: 20px;
+    }
+    .hero p { font-size: 17px; color: var(--text-gray); max-width: 640px; line-height: 1.7; margin-bottom: 36px; }
+
+    .meta { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .meta-box { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .meta-box span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .meta-box strong { font-size: 14px; color: var(--white); font-weight: 600; }
+
+    .divider { height: 1px; background: var(--line); margin: 48px 0; }
+
+    .section-header { margin-bottom: 32px; }
+    .section-label { font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+    h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 10px; }
+    .section-sub { font-size: 15px; color: var(--muted); max-width: 700px; line-height: 1.7; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px; }
+
+    .card { background: var(--gray); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .card h3 { font-size: 20px; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.5px; }
+
+    .bullet { padding-left: 20px; }
+    .bullet li { margin-bottom: 10px; color: var(--text-gray); font-size: 15px; }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .tag { background: rgba(255,255,255,0.06); border: 1px solid var(--line); color: var(--text-gray); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+
+    .pillars { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-top: 24px; }
+    .pillar { background: var(--gray); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; transition: all var(--transition); }
+    .pillar:hover { border-color: rgba(212,175,55,0.4); background: rgba(255,255,255,0.04); }
+    .pillar-icon { font-size: 24px; margin-bottom: 12px; }
+    .pillar h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--gold); }
+    .pillar p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    .structure { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-top: 24px; }
+    .step { background: var(--gray); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; border-top: 2px solid var(--red); }
+    .step span { display: block; font-size: 10px; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .step p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* FORMAT CARDS */
+    .format-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 24px; }
+
+    .format-card {
+      position: relative; border-radius: var(--radius); overflow: hidden;
+      cursor: pointer; background: var(--gray2); border: 1px solid var(--line);
+      transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1); transform-origin: center;
+    }
+    .format-card:hover { transform: scale(1.08); z-index: 10; box-shadow: 0 20px 60px rgba(0,0,0,0.9); border-color: rgba(255,255,255,0.2); }
+
+    .format-thumb {
+      position: relative; width: 100%; padding-bottom: 160%;
+      background: #0f0f0f; overflow: hidden;
+    }
+
+    /* VÍDEO dentro do thumb */
+    .format-thumb video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .format-thumb video.loaded { opacity: 1; }
+
+    /* Placeholder que some quando vídeo carrega */
+    .format-thumb .placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px;
+      background: linear-gradient(180deg, #1a1a1a, #0a0a0a);
+      color: var(--muted); font-size: 12px; text-align: center;
+      padding: 16px; transition: opacity 0.3s;
+    }
+    .format-thumb .placeholder.hidden { opacity: 0; pointer-events: none; }
+
+    .placeholder-icon {
+      width: 44px; height: 44px; background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .placeholder-text { font-size: 11px; color: #555; line-height: 1.5; }
+
+    .play-btn {
+      position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; opacity: 0; transition: opacity var(--transition);
+      background: rgba(0,0,0,0.4);
+    }
+    .format-card:hover .play-btn { opacity: 1; }
+    .play-circle {
+      width: 44px; height: 44px; background: rgba(255,255,255,0.9);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    .play-circle svg { width: 18px; height: 18px; fill: #000; margin-left: 3px; }
+
+    .format-num {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      border-radius: 4px; padding: 3px 8px;
+      font-size: 10px; font-weight: 800; color: var(--gold);
+      text-transform: uppercase; letter-spacing: 1px; z-index: 3;
+    }
+    .format-badge {
+      position: absolute; top: 10px; right: 10px;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      border-radius: 4px; padding: 3px 8px;
+      font-size: 10px; font-weight: 700; color: var(--white); z-index: 3;
+    }
+
+    .format-info { padding: 14px; background: var(--gray2); }
+    .format-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.3; color: var(--white); }
+
+    /* EXPANDED PANEL */
+    .format-expanded {
+      display: none; grid-column: 1 / -1;
+      background: var(--gray); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 28px;
+      margin-top: 4px; animation: fadeIn 200ms ease;
+    }
+    .format-expanded.open { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .expanded-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; gap: 16px; }
+    .expanded-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .expanded-sub { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+    .close-btn {
+      background: rgba(255,255,255,0.08); border: none; color: var(--white);
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+      font-size: 18px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: background var(--transition);
+    }
+    .close-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .expanded-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+    .mini { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+    .mini strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--green); margin-bottom: 10px; font-weight: 800; }
+    .mini p { font-size: 13px; color: var(--text-gray); line-height: 1.6; }
+
+    /* CHECKLIST */
+    .checklist { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-top: 24px; }
+    .check-card { background: var(--gray); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .check-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .check-card ul { padding-left: 20px; }
+    .check-card li { margin-bottom: 10px; color: var(--text-gray); font-size: 14px; }
+
+    .footer-note {
+      margin: 48px 0 80px; padding: 24px 28px; border-radius: var(--radius);
+      background: rgba(212,175,55,0.06); border: 1px solid rgba(212,175,55,0.2);
+      color: var(--text-gray); font-size: 15px; line-height: 1.7;
+    }
+    .footer-note strong { color: var(--gold); }
+
+    [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 500ms ease, transform 500ms ease; }
+    [data-reveal].revealed { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .format-row { grid-template-columns: repeat(3,1fr); }
+      .expanded-grid { grid-template-columns: repeat(2,1fr); }
+      .pillars, .structure { grid-template-columns: repeat(2,1fr); }
+      .meta { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 768px) {
+      .format-row { grid-template-columns: repeat(2,1fr); }
+      .grid-2, .checklist { grid-template-columns: 1fr; }
+      .structure { grid-template-columns: 1fr; }
+      h1 { font-size: 32px; }
+    }
+    @media (max-width: 480px) {
+      .pillars { grid-template-columns: 1fr; }
+      .meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header class="header" id="header">
+    <div class="logo">FILO</div>
+    <div class="header-badge">Briefing de Criativos</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">Briefing de criativos • FILO</div>
+      <h1>Planejamento de criativos para anúncios de moda feminina</h1>
+      <p>Um guia simples, visual e fácil de usar para dona, equipe e videomaker. A ideia aqui é deixar claro o que gravar, o que falar, como estruturar e qual benefício destacar em cada formato.</p>
+      <div class="meta">
+        <div class="meta-box"><span>Marca</span><strong>FILO</strong></div>
+        <div class="meta-box"><span>Estilo</span><strong>Despojada + sofisticada</strong></div>
+        <div class="meta-box"><span>Público</span><strong>Mulheres de 26 a 50 anos</strong></div>
+        <div class="meta-box"><span>Principal canal</span><strong>Loja física</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+
+    <div class="divider"></div>
+
+    <section data-reveal>
+      <div class="section-header">
+        <div class="section-label">Direção</div>
+        <h2>Direção do briefing</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>O que esse material precisa passar</h3>
+          <ul class="bullet">
+            <li>Comunicação fácil de entender, gostosa de ler e sem linguagem travada.</li>
+            <li>Moda com bom gosto, conforto, qualidade e percepção de valor.</li>
+            <li>Uma loja diferente em Cabo Frio, com curadoria e padrão acima do comum.</li>
+            <li>Criativos pensados para vender, gerar desejo e facilitar a gravação.</li>
+          </ul>
+          <div class="tag-list">
+            <div class="tag">Clareza</div>
+            <div class="tag">Elegância leve</div>
+            <div class="tag">Visual limpo</div>
+            <div class="tag">Benefício primeiro</div>
+            <div class="tag">Fácil de executar</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tom de voz</h3>
+          <ul class="bullet">
+            <li>Falar como quem entende de moda, mas sem parecer distante.</li>
+            <li>Menos "texto publicitário". Mais fala natural e segura.</li>
+            <li>Mostrar valor sem exagero, com linguagem feminina, atual e direta.</li>
+            <li>Soar como uma marca de bom gosto que sabe indicar a peça certa.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section data-reveal>
+      <div class="section-header">
+        <div class="section-label">Copy</div>
+        <h2>Pilares da copy</h2>
+        <p class="section-sub">Em quase todo criativo, a copy deve girar em torno desses pilares. Não precisa usar todos ao mesmo tempo. O ideal é escolher 1 principal, 1 de apoio e fechar com um CTA claro.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar"><div class="pillar-icon">🌿</div><h4>Conforto</h4><p>Peça gostosa de usar, leve no corpo, prática para o dia e fácil de repetir.</p></div>
+        <div class="pillar"><div class="pillar-icon">⚡</div><h4>Tecnologia</h4><p>Falar do tecido, caimento, respirabilidade, toque, praticidade e performance.</p></div>
+        <div class="pillar"><div class="pillar-icon">✨</div><h4>Modelagem</h4><p>Valorizar corpo, vestir bem, alongar, ajustar melhor e trazer segurança.</p></div>
+        <div class="pillar"><div class="pillar-icon">🎯</div><h4>Estilo</h4><p>Peças versáteis, bonitas, atuais e fáceis de combinar entre si.</p></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section data-reveal>
+      <div class="section-header">
+        <div class="section-label">Estrutura</div>
+        <h2>Estrutura base do criativo</h2>
+        <p class="section-sub">Quando bater dúvida, use essa sequência. Ela funciona como uma espinha dorsal simples para a maioria dos vídeos.</p>
+      </div>
+      <div class="structure">
+        <div class="step"><span>1. Gancho</span><p>Chamar atenção com problema, desejo, ocasião ou curiosidade.</p></div>
+        <div class="step"><span>2. Produto</span><p>Mostrar a peça logo no começo, sem enrolação.</p></div>
+        <div class="step"><span>3. Benefício</span><p>Dizer por que ela é boa: conforto, tecnologia, modelagem ou estilo.</p></div>
+        <div class="step"><span>4. Uso</span><p>Explicar onde usar, com o que combinar ou para quem ela faz sentido.</p></div>
+        <div class="step"><span>5. CTA</span><p>Levar para loja, WhatsApp, provador, direct ou grupo VIP.</p></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- FORMATOS -->
+    <section data-reveal>
+      <div class="section-header">
+        <div class="section-label">Formatos</div>
+        <h2>Formatos de criativo</h2>
+        <p class="section-sub">Clique em qualquer card para ver a estrutura completa, copy sugerida e CTA. Cada formato já vem pronto para gravar.</p>
+      </div>
+
+      <!-- LINHA 1 -->
+      <div class="format-row" id="formatRow">
+
+        <div class="format-card" onclick="toggleFormat(0)">
+          <div class="format-thumb">
+            <!--
+              ✏️ FORMATO 01 — Substitua a URL abaixo pelo seu vídeo do Cloudinary:
+              <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_01.mp4" ...>
+            -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_01.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder">
+              <div class="placeholder-icon">🎬</div>
+              <div class="placeholder-text">Formato 01</div>
+            </div>
+            <div class="format-num">01</div>
+            <div class="format-badge">Narrado</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Close da peça saindo da caixa</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat(1)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 02 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_02.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 02</div></div>
+            <div class="format-num">02</div>
+            <div class="format-badge">Vendedora ou dona</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Closet inteligente</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat(2)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 03 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_03.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 03</div></div>
+            <div class="format-num">03</div>
+            <div class="format-badge">Modelos + narração</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Fashion film</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat(3)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 04 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_04.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 04</div></div>
+            <div class="format-num">04</div>
+            <div class="format-badge">Apresentação direta</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Sentada abrindo a caixa</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat(4)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 05 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_05.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 05</div></div>
+            <div class="format-num">05</div>
+            <div class="format-badge">Dor e solução</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Se você sofre com isso...</h3></div>
+        </div>
+
+        <!-- EXPANDED 01 -->
+        <div class="format-expanded" id="exp-0">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Close da peça saindo da caixa</div><div class="expanded-sub">Formato 01 · Narrado</div></div>
+            <button class="close-btn" onclick="closeFormat(event,0)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Abrir com movimento delicado da caixa, mostrar textura, detalhe, tecido, manga, acabamento e caimento da peça parada.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Conforto, tecnologia, modelagem, qualidade e praticidade de uso.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>"Olha essa peça" → benefício principal → diferencial do tecido/modelagem → onde usar → CTA.</p></div>
+            <div class="mini"><strong>CTA</strong><p>"Vem provar na loja" / "Chama no WhatsApp" / "Peça disponível na FILO".</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 02 -->
+        <div class="format-expanded" id="exp-1">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Closet inteligente</div><div class="expanded-sub">Formato 02 · Vendedora ou dona</div></div>
+            <button class="close-btn" onclick="closeFormat(event,1)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Mostrar 3 a 5 peças que combinam entre si e trocar rapidamente os looks ou sobreposições.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Poucas peças, muitas combinações. Versatilidade, praticidade, conforto e qualidade.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>"Quer montar mais looks com menos peças?" → mostrar combinações → reforçar valor → CTA.</p></div>
+            <div class="mini"><strong>Gancho extra</strong><p>Também funciona por estação: verão, dias quentes, meia-estação, viagem ou rotina.</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 03 -->
+        <div class="format-expanded" id="exp-2">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Fashion film</div><div class="expanded-sub">Formato 03 · Modelos + narração</div></div>
+            <button class="close-btn" onclick="closeFormat(event,2)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Takes bonitos, naturais e sofisticados. A modelo não fala com a câmera. O foco é atmosfera e estilo.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Estética, presença, casual chic, qualidade visual da peça e sensação de estilo.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>Narração poética simples + benefício visual + ocasião de uso + reforço de qualidade.</p></div>
+            <div class="mini"><strong>CTA</strong><p>"Descubra a coleção na FILO" / "Passe na loja para ver de perto".</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 04 -->
+        <div class="format-expanded" id="exp-3">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Sentada abrindo a caixa</div><div class="expanded-sub">Formato 04 · Apresentação direta</div></div>
+            <button class="close-btn" onclick="closeFormat(event,3)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Abrir a caixa, retirar a peça, aproximar da câmera e apontar detalhes como se estivesse mostrando para uma cliente.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Diferenciais do produto, toque, tecido, acabamento, conforto e percepção de qualidade.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>Apresentar a peça → explicar por que ela vale a pena → falar para quem é ideal → CTA.</p></div>
+            <div class="mini"><strong>Tom ideal</strong><p>Conversa de consultora de moda: simples, segura e gostosa de ouvir.</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 05 -->
+        <div class="format-expanded" id="exp-4">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Se você sofre com isso...</div><div class="expanded-sub">Formato 05 · Dor e solução</div></div>
+            <button class="close-btn" onclick="closeFormat(event,4)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Começar com problema específico e rapidamente mostrar a peça como resposta prática.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Resolver dor: peça desconfortável, look sem graça, dificuldade de vestir bem, calor, insegurança com modelagem.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>Problema → solução → benefício → prova visual → CTA.</p></div>
+            <div class="mini"><strong>Exemplo de abertura</strong><p>"Se você ama se vestir bem mas não abre mão de conforto, olha isso aqui."</p></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LINHA 2 -->
+      <div class="format-row" style="margin-top:8px;" id="formatRow2">
+
+        <div class="format-card" onclick="toggleFormat2(0)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 06 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_06.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 06</div></div>
+            <div class="format-num">06</div>
+            <div class="format-badge">Autoridade</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Tendências do momento</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat2(1)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 07 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_07.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 07</div></div>
+            <div class="format-num">07</div>
+            <div class="format-badge">Ocasião de uso</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Look perfeito para viajar</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat2(2)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 08 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_08.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 08</div></div>
+            <div class="format-num">08</div>
+            <div class="format-badge">Exclusividade</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Grupo VIP</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat2(3)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 09 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_09.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 09</div></div>
+            <div class="format-num">09</div>
+            <div class="format-badge">Quebra de objeção</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>Caixinha de perguntas</h3></div>
+        </div>
+
+        <div class="format-card" onclick="toggleFormat2(4)">
+          <div class="format-thumb">
+            <!-- ✏️ FORMATO 10 -->
+            <video src="https://res.cloudinary.com/dddfulsao/video/upload/SEU_VIDEO_10.mp4"
+              autoplay muted loop playsinline preload="metadata"
+              onloadeddata="this.classList.add('loaded'); this.previousElementSibling && this.previousElementSibling.classList.add('hidden')">
+            </video>
+            <div class="placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Formato 10</div></div>
+            <div class="format-num">10</div>
+            <div class="format-badge">Natural</div>
+            <div class="play-btn"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+          </div>
+          <div class="format-info"><h3>UGC / dica de amiga</h3></div>
+        </div>
+
+        <!-- EXPANDED 06 -->
+        <div class="format-expanded" id="exp2-0">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Tendências do momento</div><div class="expanded-sub">Formato 06 · Autoridade</div></div>
+            <button class="close-btn" onclick="closeFormat2(event,0)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Mostrar as peças como apostas da vez, com linguagem simples e visual bonito.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Tendência + usabilidade real. Não só "está em alta", mas "como usar no dia a dia".</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>"Essa é uma das apostas do momento" → mostrar a peça → explicar por que funciona → CTA.</p></div>
+            <div class="mini"><strong>Cuidado</strong><p>Evitar fala complicada. A tendência precisa parecer fácil de usar e comprar.</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 07 -->
+        <div class="format-expanded" id="exp2-1">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Look perfeito para viajar</div><div class="expanded-sub">Formato 07 · Ocasião de uso</div></div>
+            <button class="close-btn" onclick="closeFormat2(event,1)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Selecionar looks que funcionem para deslocamento, passeio, almoço, fotos e conforto ao longo do dia.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Conforto, praticidade, mala inteligente, estilo e facilidade de combinar.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>Ocasião → look ideal → por que funciona → sensação no corpo → CTA.</p></div>
+            <div class="mini"><strong>Exemplo de abertura</strong><p>"Se você vai viajar e quer ficar arrumada sem abrir mão de conforto, esse look é perfeito."</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 08 -->
+        <div class="format-expanded" id="exp2-2">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Grupo VIP</div><div class="expanded-sub">Formato 08 · Exclusividade</div></div>
+            <button class="close-btn" onclick="closeFormat2(event,2)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Vídeo mais humano e direto, com energia de convite especial. Pode ser selfie ou câmera fixa.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Exclusividade, acesso antecipado, benefícios, brindes, novidades e sensação de seleção.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>"Você foi selecionada" → benefício de entrar → prova de exclusividade → CTA para grupo.</p></div>
+            <div class="mini"><strong>CTA</strong><p>"Entre agora no grupo VIP" / "Clique e garanta seu acesso".</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 09 -->
+        <div class="format-expanded" id="exp2-3">
+          <div class="expanded-header">
+            <div><div class="expanded-title">Caixinha de perguntas</div><div class="expanded-sub">Formato 09 · Quebra de objeção</div></div>
+            <button class="close-btn" onclick="closeFormat2(event,3)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Selecionar dúvidas reais da cliente e responder uma por vídeo. Pode ser rápido e objetivo.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Tamanho, tecido, caimento, transparência, conforto, formas de compra e diferenciais da loja.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>Pergunta na tela → resposta simples → mostrar prova visual → CTA.</p></div>
+            <div class="mini"><strong>Vantagem</strong><p>Formato ótimo para humanizar, educar e reduzir insegurança antes da visita ou compra.</p></div>
+          </div>
+        </div>
+
+        <!-- EXPANDED 10 -->
+        <div class="format-expanded" id="exp2-4">
+          <div class="expanded-header">
+            <div><div class="expanded-title">UGC / dica de amiga</div><div class="expanded-sub">Formato 10 · Natural</div></div>
+            <button class="close-btn" onclick="closeFormat2(event,4)">×</button>
+          </div>
+          <div class="expanded-grid">
+            <div class="mini"><strong>Como gravar</strong><p>Fala simples, íntima e útil. Como se uma amiga estivesse dando uma dica certeira.</p></div>
+            <div class="mini"><strong>Foco da copy</strong><p>Mapear dores de perfis reais: baixinha, busto pequeno, mais curvas, dificuldade de achar peças que valorizam.</p></div>
+            <div class="mini"><strong>Estrutura sugerida</strong><p>Perfil/dor → dica → peça ideal → por que funciona → CTA.</p></div>
+            <div class="mini"><strong>Exemplo de abertura</strong><p>"Dica de amiga: se você é baixinha e quer uma peça que vista bem, presta atenção nessa aqui."</p></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- CHECKLIST -->
+    <section data-reveal>
+      <div class="section-header">
+        <div class="section-label">Qualidade</div>
+        <h2>Checklist de boas práticas</h2>
+        <p class="section-sub">Use essa lista antes de aprovar qualquer vídeo. O objetivo é manter tudo claro, bonito, fácil de consumir e com cara de anúncio que vende.</p>
+      </div>
+      <div class="checklist">
+        <div class="check-card">
+          <h3>Antes de gravar</h3>
+          <ul>
+            <li>Definir qual é o objetivo do vídeo: vender peça, levar para loja, responder dúvida ou captar para grupo VIP.</li>
+            <li>Escolher um benefício principal por vídeo para não misturar mensagens demais.</li>
+            <li>Ter a peça impecável: passada, limpa, bem iluminada e com detalhes visíveis.</li>
+            <li>Planejar cenário simples e bonito, sem poluição visual.</li>
+            <li>Pensar no enquadramento vertical desde o início.</li>
+            <li>Separar CTA antes da gravação para o final não ficar fraco.</li>
+          </ul>
+        </div>
+        <div class="check-card">
+          <h3>Durante a gravação</h3>
+          <ul>
+            <li>Mostrar a peça cedo no vídeo, sem demorar para chegar no ponto.</li>
+            <li>Usar iluminação limpa e imagem nítida.</li>
+            <li>Gravar takes fechados de tecido, textura, acabamento e caimento.</li>
+            <li>Manter fala clara, natural e curta.</li>
+            <li>Evitar excesso de texto na tela.</li>
+            <li>Deixar a linguagem visual com cara de mobile: rápida, objetiva e fácil de entender no celular.</li>
+          </ul>
+        </div>
+        <div class="check-card">
+          <h3>Na copy</h3>
+          <ul>
+            <li>Começar com uma dor, desejo, ocasião ou curiosidade.</li>
+            <li>Usar frases simples e diretas.</li>
+            <li>Falar mais de benefício do que de característica solta.</li>
+            <li>Conectar a peça com a vida real da cliente.</li>
+            <li>Fechar com CTA claro e único.</li>
+            <li>Evitar tentar vender tudo no mesmo vídeo.</li>
+          </ul>
+        </div>
+        <div class="check-card">
+          <h3>Na edição</h3>
+          <ul>
+            <li>Começar com o take mais forte visualmente.</li>
+            <li>Usar cortes limpos e ritmo leve.</li>
+            <li>Garantir texto legível no celular.</li>
+            <li>Priorizar vídeos curtos, objetivos e fáceis de assistir até o final.</li>
+            <li>Testar variações de abertura, capa e CTA.</li>
+            <li>Revisar se o vídeo está alinhado com o estilo da marca e com o público certo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section data-reveal>
+      <div class="section-header">
+        <div class="section-label">Equipe</div>
+        <h2>Observações para equipe</h2>
+      </div>
+      <div class="card">
+        <ul class="bullet">
+          <li>Nem todo criativo precisa parecer "super produzido". Alguns formatos funcionam melhor quando parecem mais humanos e próximos.</li>
+          <li>O segredo é unir visual bonito com clareza comercial.</li>
+          <li>Se estiver em dúvida entre falar mais ou mostrar mais, quase sempre vale mostrar mais.</li>
+          <li>Cada vídeo deve responder uma pergunta simples: por que essa cliente iria querer essa peça agora?</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      <strong>Resumo prático:</strong> a FILO precisa de criativos fáceis de produzir, fáceis de entender e bonitos de assistir.
+      O foco é mostrar peças com valor, versatilidade, conforto e estilo, sempre com uma fala simples e um CTA claro.
+    </div>
+
+  </div>
+
+  <script>
+    // HEADER + SCROLL PROGRESS
+    window.addEventListener('scroll', () => {
+      const h = document.getElementById('header');
+      if (window.scrollY > 40) h.classList.add('scrolled');
+      else h.classList.remove('scrolled');
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      document.getElementById('scrollProgress').style.width = (winScroll / height * 100) + '%';
+    }, { passive: true });
+
+    // SCROLL REVEAL
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('revealed'); revealObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
+
+    // AUTOPLAY DE VÍDEOS COM INTERSECTION OBSERVER (performance)
+    const videoObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        const video = e.target.querySelector('video');
+        if (!video) return;
+        if (e.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      });
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.format-card').forEach(card => videoObs.observe(card));
+
+    // FORMAT TOGGLE — LINHA 1
+    function toggleFormat(index) {
+      const panels = document.querySelectorAll('#formatRow .format-expanded');
+      const cards = document.querySelectorAll('#formatRow .format-card');
+      const panel = document.getElementById('exp-' + index);
+      const isOpen = panel.classList.contains('open');
+      panels.forEach(p => p.classList.remove('open'));
+      cards.forEach(c => c.style.borderColor = '');
+      if (!isOpen) {
+        panel.classList.add('open');
+        cards[index].style.borderColor = 'rgba(212,175,55,0.6)';
+        setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    }
+    function closeFormat(e, index) {
+      e.stopPropagation();
+      document.getElementById('exp-' + index).classList.remove('open');
+      document.querySelectorAll('#formatRow .format-card')[index].style.borderColor = '';
+    }
+
+    // FORMAT TOGGLE — LINHA 2
+    function toggleFormat2(index) {
+      const panels = document.querySelectorAll('#formatRow2 .format-expanded');
+      const cards = document.querySelectorAll('#formatRow2 .format-card');
+      const panel = document.getElementById('exp2-' + index);
+      const isOpen = panel.classList.contains('open');
+      panels.forEach(p => p.classList.remove('open'));
+      cards.forEach(c => c.style.borderColor = '');
+      if (!isOpen) {
+        panel.classList.add('open');
+        cards[index].style.borderColor = 'rgba(212,175,55,0.6)';
+        setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    }
+    function closeFormat2(e, index) {
+      e.stopPropagation();
+      document.getElementById('exp2-' + index).classList.remove('open');
+      document.querySelectorAll('#formatRow2 .format-card')[index].style.borderColor = '';
+    }
+  </script>
+
+</body>
+</html>
